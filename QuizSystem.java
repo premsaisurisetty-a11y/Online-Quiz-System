@@ -6,16 +6,13 @@ import java.util.*;
 /**
  * QuizSystem - single-file Java console quiz program
  *
- * Demonstrates:
- *  - Foundations of logic & control structures (if/else, loops)
- *  - Arrays and collections (array of options, List<Question>, Map)
- *  - Strings handling
- *  - Recursion (small example used for demonstration)
- *  - OOP: classes, methods, encapsulation
- *  - Inheritance & polymorphism: abstract QuizTopic and topic subclasses
- *  - Interfaces: IQuizModule
- *  - Exception handling and file I/O (results saved)
- *  - Generics (List<Question>, Map<String, String>)
+ * MAPPED COURSE OUTCOMES (CO) OVERVIEW:
+ * CO1: Fundamental Constructs (loops, conditionals, data types)
+ * CO2: Arrays (1D arrays used for options)
+ * CO3: Advanced Logic (Strings, Recursion, Collections)
+ * CO4: OOP Principles (Encapsulation, Classes, Objects)
+ * CO5: Extensibility (Inheritance, Polymorphism, Abstract Classes, Interfaces)
+ * CO6: Robust Applications (Exception Handling, File I/O)
  */
 public class QuizSystem {
 
@@ -23,6 +20,7 @@ public class QuizSystem {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
+        // [CO3] String Handling: Using strings for UI interaction
         System.out.println("=== Welcome to the Java Console Quiz System ===");
         System.out.print("Enter your full name: ");
         String name = sc.nextLine().trim();
@@ -33,11 +31,12 @@ public class QuizSystem {
         System.out.print("Enter password: ");
         String password = sc.nextLine().trim();
 
-        // Basic / simple local login acceptance
+        // [CO4] Object-Oriented Programming: Creating an object of the 'User' class
         User user = new User(name, userId, password);
         System.out.println("\nHello " + user.getName() + "! Login successful.\n");
 
-        // Present topic menu
+        // [CO3] Collections: Using LinkedHashMap to store topics
+        // [CO5] Polymorphism: Storing subclasses (SportsQuiz, etc.) in a Map of the abstract type QuizTopic
         Map<Integer, QuizTopic> topics = new LinkedHashMap<>();
         topics.put(1, new SportsQuiz());
         topics.put(2, new HistoryQuiz());
@@ -45,8 +44,10 @@ public class QuizSystem {
         topics.put(4, new GeneralKnowledgeQuiz());
 
         boolean continueMenu = true;
+        // [CO6] Generics: Using List<QuizResult> to create a type-safe collection
         List<QuizResult> allResults = new ArrayList<>();
 
+        // [CO1] Iterative Statements: 'while' loop for the menu system
         while (continueMenu) {
             System.out.println("Select a topic to attempt (type number):");
             for (Map.Entry<Integer, QuizTopic> e : topics.entrySet()) {
@@ -57,6 +58,8 @@ public class QuizSystem {
 
             String choiceStr = sc.nextLine().trim();
             int choice;
+            
+            // [CO6] Exception Handling: Handling NumberFormatException for robust input parsing
             try {
                 choice = Integer.parseInt(choiceStr);
             } catch (NumberFormatException ex) {
@@ -64,6 +67,7 @@ public class QuizSystem {
                 continue;
             }
 
+            // [CO1] Conditional Statements: 'if-else' logic for menu selection
             if (choice >= 1 && choice <= 4) {
                 QuizTopic quiz = topics.get(choice);
                 System.out.println("\nStarting quiz: " + quiz.getTopicName());
@@ -100,7 +104,7 @@ public class QuizSystem {
             }
         }
 
-        // Save results to file (demonstrates File I/O & exception handling)
+        // [CO6] File I/O & Robustness: Saving results to a file wrapped in try-catch
         try {
             saveResultsToFile(user, allResults);
             System.out.println("\nResults saved to quiz_results.txt");
@@ -114,7 +118,7 @@ public class QuizSystem {
 
     /* ----------------------- Utility methods & classes ----------------------- */
 
-    // Save results - demonstrates file I/O and handling
+    // [CO6] File I/O: Using FileWriter to write data to a text file
     private static void saveResultsToFile(User user, List<QuizResult> results) throws IOException {
         try (FileWriter fw = new FileWriter("quiz_results.txt", true)) {
             fw.write("=== Quiz Result Entry ===\n");
@@ -139,11 +143,13 @@ public class QuizSystem {
     }
 
     /* ----------------------- User class ----------------------- */
+    // [CO4] Encapsulation: Private fields with public getters
     static class User {
         private final String name;
         private final String userId;
         private final String password;
 
+        // [CO4] Constructors: Initializing object state
         public User(String name, String userId, String password) {
             this.name = name;
             this.userId = userId;
@@ -154,11 +160,12 @@ public class QuizSystem {
     }
 
     /* ----------------------- Interface and Exceptions ----------------------- */
+    // [CO5] Interfaces: Defining a contract for quiz modules
     interface IQuizModule {
         QuizResult takeQuiz(Scanner sc);
     }
 
-    // Custom exception demonstrating exception handling module
+    // [CO6] Exception Handling: Custom Exception class
     static class InvalidTopicException extends Exception {
         public InvalidTopicException(String msg) { super(msg); }
     }
@@ -166,8 +173,9 @@ public class QuizSystem {
     /* ----------------------- Question, WrongAttempt, QuizResult ----------------------- */
     static class Question {
         private final String prompt;
-        private final String[] options; // array of 4 options
-        private final char correctOption; // 'A','B','C','D'
+        // [CO2] Arrays: Using one-dimensional array for options
+        private final String[] options; 
+        private final char correctOption; 
 
         public Question(String prompt, String[] options, char correctOption) {
             this.prompt = prompt;
@@ -216,9 +224,10 @@ public class QuizSystem {
     /* ----------------------- Abstract Topic and Implementations ----------------------- */
 
     /**
-     * Abstract base showing OOP, encapsulation, methods, using List<Question> (generics)
+     * [CO5] Abstract Classes: Using abstraction to define a template for quizzes
      */
     static abstract class QuizTopic implements IQuizModule {
+        // [CO6] Collections Framework: Using ArrayList
         protected final List<Question> questions = new ArrayList<>();
         protected final String topicName;
 
@@ -229,7 +238,7 @@ public class QuizSystem {
 
         public String getTopicName() { return topicName; }
 
-        // Concrete subclasses implement
+        // [CO5] Abstract Methods: Enforcing implementation in subclasses
         protected abstract void loadQuestions();
 
         // Common takeQuiz method implementing control flow and using collections
@@ -237,15 +246,15 @@ public class QuizSystem {
             int correct = 0;
             List<WrongAttempt> wrongs = new ArrayList<>();
 
-            // Show questions in natural order or randomize using Collections.shuffle
             List<Question> quizList = new ArrayList<>(questions);
-            // If you want variety, uncomment the next line:
             // Collections.shuffle(quizList);
 
             for (int i = 0; i < quizList.size(); i++) {
                 Question q = quizList.get(i);
                 System.out.println("\nQ" + (i+1) + ": " + q.getPrompt());
                 char optLetter = 'A';
+                
+                // [CO2] Algorithms/Array Traversal: Iterating through the options array
                 String[] opts = q.getOptions();
                 for (String o : opts) {
                     System.out.println("  " + optLetter + ". " + o);
@@ -280,11 +289,12 @@ public class QuizSystem {
 
     /* ---------- Concrete topic classes (inheritance / polymorphism) ---------- */
 
+    // [CO5] Inheritance: SportsQuiz extends QuizTopic
     static class SportsQuiz extends QuizTopic {
         public SportsQuiz() { super("Sports"); }
         @Override
         protected void loadQuestions() {
-            // 10 sample sports questions
+            // [CO2] Arrays: Passing 1D String array for options
             questions.add(new Question("Which country won the FIFA World Cup in 2018?",
                     new String[]{"Brazil", "France", "Germany", "Argentina"}, 'B'));
             questions.add(new Question("How many players are there in a cricket team on the field?",
@@ -390,10 +400,11 @@ public class QuizSystem {
     }
 
     /* ----------------------- Extra: small recursion demonstration ----------------------- */
-    // This method is only to show recursion (from the image topics - recursion fundamentals).
-    // It's not used in the main quiz flow but is here to explicitly demonstrate recursion concept.
+    
+    // [CO3] Recursion: Solving a mathematical problem (factorial) using recursion
     static long factorialRecursive(int n) {
         if (n <= 1) return 1;
         return n * factorialRecursive(n - 1);
     }
-}
+        }
+
